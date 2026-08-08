@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using TopstepX.Models.Accounts;
@@ -17,8 +17,7 @@ namespace TopstepX
     private readonly string apiKey;
     private readonly string userName;
     private readonly HttpClient sender;
-
-    public string SessionToken { get; set; }
+    private string sessionToken;
 
     private readonly JsonSerializerOptions options = new()
     {
@@ -30,7 +29,7 @@ namespace TopstepX
       this.apiKey = apiKey ?? throw new ArgumentNullException(nameof(apiKey));
       this.userName = userName ?? throw new ArgumentNullException(nameof(userName));
 
-      SessionToken = string.Empty;
+      sessionToken = string.Empty;
 
       sender = new()
       {
@@ -84,12 +83,13 @@ namespace TopstepX
 
     private void EnsureAuthenticated()
     {
-      if (string.IsNullOrEmpty(SessionToken))
+      if (string.IsNullOrEmpty(sessionToken))
         throw new InvalidOperationException("No active session. Call AuthLoginKey first.");
     }
 
-    private void SetAuthHeader(string token)
+    public void SetAuthHeader(string token)
     {
+      sessionToken = token;
       sender.DefaultRequestHeaders.Authorization =
           new AuthenticationHeaderValue("Bearer", token);
     }
@@ -115,7 +115,7 @@ namespace TopstepX
 
     #region Authentication
 
-    public async Task<LoginResponse?> AuthLoginKey()
+    public async Task<LoginResponse?> SignIn()
     {
       var request = new LoginRequest(userName, apiKey);
 
@@ -127,8 +127,7 @@ namespace TopstepX
       if (!result.success)
         throw new Exception($"Login failed: {result.errorMessage}");
 
-      SessionToken = result.token;
-      SetAuthHeader(SessionToken);
+      SetAuthHeader(result.token);
 
       return result;
     }
@@ -141,7 +140,7 @@ namespace TopstepX
 
       if (result != null && result.success)
       {
-        SessionToken = string.Empty;
+        sessionToken = string.Empty;
         sender.DefaultRequestHeaders.Authorization = null;
       }
       else if (result != null)
@@ -152,7 +151,7 @@ namespace TopstepX
       return result;
     }
 
-    public async Task<ValidateResponse?> AuthValidate()
+    public async Task<ValidateResponse?> Validate()
     {
       EnsureAuthenticated();
 
@@ -160,8 +159,7 @@ namespace TopstepX
 
       if (result != null && result.success)
       {
-        SessionToken = result.newToken;
-        SetAuthHeader(SessionToken);
+        SetAuthHeader(result.newToken);
       }
       else if (result != null)
       {
@@ -379,13 +377,13 @@ namespace TopstepX
     public UserHubGateway CreateUserHubGateway(int accountId)
     {
       EnsureAuthenticated();
-      return new UserHubGateway(SessionToken, accountId);
+      return new UserHubGateway(sessionToken, accountId);
     }
 
     public MarketHubGateway CreateMarketHubGateway(string contractId)
     {
       EnsureAuthenticated();
-      return new MarketHubGateway(SessionToken, contractId);
+      return new MarketHubGateway(sessionToken, contractId);
     }
 
     #endregion

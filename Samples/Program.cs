@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using TopstepX;
 using TopstepX.Models.History;
@@ -18,11 +18,11 @@ namespace Samples
     {
       var client = new TopstepBroker("", "");
 
-      var loginResponse = await client.AuthLoginKey();
+      var loginResponse = await client.SignIn();
       Console.WriteLine($"Token: {loginResponse.token}");
 
       // Validate your session
-      var validateResponse = await client.AuthValidate();
+      var validateResponse = await client.Validate();
       Console.WriteLine($"Is valid: {validateResponse.success}");
 
       var accounts = await client.AccountSearch(onlyActiveAccounts: true);
