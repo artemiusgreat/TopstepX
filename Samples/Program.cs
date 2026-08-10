@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using TopstepX;
 using TopstepX.Models.History;
 using TopstepX.Models.Orders;
@@ -59,14 +60,17 @@ namespace Samples
       Console.WriteLine($"{trades.trades.Count()} trade(s) found.");
 
       var userGateway = client.CreateUserHubGateway(account.id);
-      userGateway.OnAccount += o => Console.WriteLine($"Account updated: {o.balance}");
-      userGateway.OnOrder += o => Console.WriteLine($"Order updated: {o.contractId}");
-      userGateway.OnPosition += o => Console.WriteLine($"Position updated: {o.averagePrice}");
+      userGateway.OnOrder += o => Console.WriteLine($"Order updated: {JsonSerializer.Serialize(o)}");
+      userGateway.OnTrade += o => Console.WriteLine($"Trade updated: {JsonSerializer.Serialize(o)}");
+      userGateway.OnAccount += o => Console.WriteLine($"Account updated: {JsonSerializer.Serialize(o)}");
+      userGateway.OnPosition += o => Console.WriteLine($"Position updated: {JsonSerializer.Serialize(o)}");
+      await userGateway.StartAsync();
 
       var marketGateway = client.CreateMarketHubGateway(contract.id);
-      marketGateway.OnQuote += (message, o) => Console.WriteLine($"Quote {message} vs {o.changePercent}");
-      marketGateway.OnTrade += (message, o) => Console.WriteLine($"Trade {message} vs {o.symbolId}");
-      marketGateway.OnDepth += (message, o) => Console.WriteLine($"Depth {message} vs {o.type}");
+      marketGateway.OnQuote += (message, o) => Console.WriteLine($"Quote {message} vs {JsonSerializer.Serialize(o)}");
+      marketGateway.OnTrade += (message, o) => Console.WriteLine($"Trade {message} vs {JsonSerializer.Serialize(o)}");
+      marketGateway.OnDepth += (message, o) => Console.WriteLine($"Depth {message} vs {JsonSerializer.Serialize(o)}");
+      await marketGateway.StartAsync();
 
       var orderRequest = new PlaceOrderRequest
       {
@@ -78,11 +82,11 @@ namespace Samples
         limitPrice = bars.bars.Last().c - 500,
       };
 
-      var orderResponse = await client.OrderPlace(orderRequest);
-      Console.WriteLine($"Order placed successfully: {orderResponse.orderId}");
+      //var orderResponse = await client.OrderPlace(orderRequest);
+      //Console.WriteLine($"Order placed successfully: {orderResponse.orderId}");
 
-      var clearResponse = await client.OrderCancel(new() { accountId = account.id, orderId = orderResponse.orderId });
-      Console.WriteLine($"Order cancelled successfully: {clearResponse.errorCode}");
+      //var clearResponse = await client.OrderCancel(new() { accountId = account.id, orderId = orderResponse.orderId });
+      //Console.WriteLine($"Order cancelled successfully: {clearResponse.errorCode}");
     }
   }
 }
