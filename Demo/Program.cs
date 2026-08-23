@@ -5,7 +5,7 @@ using TopstepX;
 using TopstepX.Models.History;
 using TopstepX.Models.Orders;
 
-namespace Samples
+namespace Demo
 {
   internal class Program
   {
