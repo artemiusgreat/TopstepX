@@ -1,4 +1,4 @@
-# TopstepX SDK (Unofficial)
+# Topstep SDK
 
 The **TopstepX SDK** is an **unofficial .NET SDK** for interacting with the Topstep API, designed to simplify account management, order handling, and integration with live market updates. This project is not affiliated with, endorsed by, or maintained by Topstep.
 
